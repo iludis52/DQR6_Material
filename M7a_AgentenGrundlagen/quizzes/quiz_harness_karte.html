@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harness-Karte – Quiz</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f9; margin: 0; padding: 0; color: #333; }
+        .status-bar { position: sticky; top: 0; background: white; padding: 15px 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 100; display: flex; flex-direction: column; gap: 10px; }
+        .status-info { display: flex; justify-content: space-between; font-weight: bold; font-size: 1.1rem; }
+        .mistakes { color: #dc3545; }
+        .progress-container { width: 100%; background-color: #e0e0e0; border-radius: 8px; overflow: hidden; height: 12px; }
+        .progress-bar { height: 100%; background-color: #28a745; width: 0%; transition: width 0.4s ease; }
+        .quiz-container { max-width: 800px; margin: 30px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 30px; }
+        .quiz-card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        h1 { text-align: center; color: #2c3e50; margin-top: 40px; }
+        .quiz-subtitle { max-width: 800px; margin: -20px auto 20px; padding: 0 20px; text-align: center; color: #667085; line-height: 1.5; font-size: 0.95rem; }
+        .section-title { color: #2c3e50; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.02em; margin-bottom: -15px; }
+        .question-title { color: #7f8c8d; font-size: 0.9rem; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+        .question-text { font-size: 1.2rem; color: #2c3e50; margin-bottom: 20px; font-weight: 600; }
+        .question-code { margin: 0 0 20px; padding: 14px 16px; overflow-x: auto; background: #111827; color: #f3f4f6; border-radius: 8px; font-family: Consolas, 'Courier New', monospace; font-size: 0.9rem; line-height: 1.5; white-space: pre; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        button { padding: 12px 15px; border: 2px solid #e0e0e0; background: white; border-radius: 8px; cursor: pointer; font-size: 1rem; transition: all 0.2s; text-align: left; font-family: inherit; }
+        button:hover:not([disabled]) { background-color: #f0f8ff; border-color: #3498db; }
+        button:disabled { cursor: not-allowed; opacity: 0.7; }
+        button.correct { background-color: #d4edda !important; border-color: #28a745 !important; color: #155724; }
+        button.wrong { background-color: #f8d7da !important; border-color: #dc3545 !important; color: #721c24; text-decoration: line-through; }
+        .feedback { margin-top: 15px; padding: 15px; border-radius: 8px; display: none; font-size: 0.95rem; line-height: 1.5; }
+        .feedback.correct-feedback { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .feedback.wrong-feedback { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .final-result { display: none; text-align: center; background: #e8f4fd; border: 2px solid #3498db; padding: 2rem; border-radius: 12px; margin-bottom: 40px; }
+        .footer-note { max-width: 800px; margin: 0 auto 40px; padding: 0 20px; color: #667085; font-size: 0.82rem; line-height: 1.5; text-align: center; }
+        code { font-family: Consolas, 'Courier New', monospace; background: rgba(0,0,0,0.06); padding: 1px 5px; border-radius: 4px; font-size: 0.92em; }
+    </style>
+</head>
+<body>
+
+<div class="status-bar">
+    <div class="status-info">
+        <span>Fortschritt: <span id="progress-text">0%</span></span>
+        <span class="mistakes">Fehler: <span id="mistake-counter">0</span></span>
+    </div>
+    <div class="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+</div>
+
+<h1>Harness-Karte – Quiz</h1>
+<p class="quiz-subtitle">Zum Begleitdokument „Harness-Karte“. Jede Frage kann mehrfach versucht werden; Fehler werden gezählt.</p>
+
+<div class="quiz-container" id="quiz-container"></div>
+
+<div class="quiz-container">
+    <div class="final-result" id="final-result">
+        <h2>Quiz abgeschlossen</h2>
+        <p>Alle Fragen beantwortet. Fehlversuche insgesamt: <strong id="final-mistakes">0</strong>.</p>
+        <button onclick="location.reload()" style="background: #3498db; color: white; border: none; text-align: center; margin-top: 15px; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-size: 1rem;">Quiz neu starten</button>
+    </div>
+</div>
+
+<script>
+    // Fragen. Optionale Felder: "code" (Codeblock unter der Frage), "section" (Zwischenüberschrift vor der Frage).
+    const questions = [
+        {
+                "text": "Welche Formel liegt der Harness-Karte zugrunde?",
+                "options": [
+                        "Agent = Modell + Skills + MCP.",
+                        "Agent = Modell + Harness; Harness = Schleife + Tools + Kontext + Grenzen.",
+                        "Agent = Modell + Tools; Harness = Skills + MCP.",
+                        "Agent = Harness; das Modell ist Teil der Tools."
+                ],
+                "correct": 1,
+                "explanation": "Der Harness ist alles, was nicht das Modell ist: Code, Konfiguration und Ausführungslogik, die aus dem Modell einen Agenten machen. Skills liefern Kontext, MCP liefert Tools. Beide sind Zufuhr, keine eigenen Summanden.",
+                "section": "Die Formel"
+        },
+        {
+                "text": "Warum stehen Skills und MCP in der Formel nicht als eigene Summanden?",
+                "options": [
+                        "Weil sie optional sind und ein Agent auch ohne sie funktioniert.",
+                        "Weil sie Lieferwege sind: Skills bringen Kontext in die Schleife, MCP bringt Tools – sie liegen auf einer anderen Ebene als Schleife, Tools, Kontext, Grenzen.",
+                        "Weil sie zu neu sind, um in eine Formel aufgenommen zu werden.",
+                        "Weil Skills und MCP dasselbe sind."
+                ],
+                "correct": 1,
+                "explanation": "Tools sind die Fähigkeit, MCP ein Weg, sie bereitzustellen. Skills sind Text, der in den Kontext geladen wird. Eine Formel „Harness = Skills + MCP + Tools“ addiert eine Fähigkeit, einen Transport und einen Inhalt – und lässt die Schleife weg, die den Agenten erst ausmacht."
+        },
+        {
+                "text": "Was ist mit „unser Programm“ aus Teil 2 des Skripts gemeint, wenn man die Karte zugrunde legt?",
+                "options": [
+                        "Das Modell.",
+                        "Der Harness.",
+                        "Der MCP-Server.",
+                        "Der Skill."
+                ],
+                "correct": 1,
+                "explanation": "Das Programm, das die Schleife ausführt, Tools aufruft, Ergebnisse anhängt und Rechte vergibt, ist der Harness. In MCP-Begriffen ist es der Host."
+        },
+        {
+                "text": "Welche Position auf der Karte macht ein System agentisch?",
+                "options": [
+                        "Kontext – ohne Skills kein Agent.",
+                        "Tools – ohne MCP kein Agent.",
+                        "Schleife – Modell, Aufrufwunsch, Ergebnisrückgabe.",
+                        "Grenzen – ohne Rechte kein Agent."
+                ],
+                "correct": 2,
+                "explanation": "Agentisch ist keine Eigenschaft eines Begriffs, sondern eine Position: Was in der Schleife steht, macht das System agentisch. Kontext und Tools sind Zufuhr, Grenzen sind Rahmen.",
+                "section": "Positionen"
+        },
+        {
+                "text": "Wo steht die Systemanweisung auf der Karte – und wo der Skill?",
+                "options": [
+                        "Beide unter Tools.",
+                        "Systemanweisung unter Grenzen, Skill unter Kontext.",
+                        "Beide unter Kontext – die Systemanweisung gilt immer, der Skill bei Bedarf.",
+                        "Systemanweisung in der Schleife, Skill unter Kontext."
+                ],
+                "correct": 2,
+                "explanation": "Beide fließen von links in die Schleife. Leitfrage der Position Kontext: Was muss das Modell wissen – immer (Systemanweisung) oder nur bei dieser Aufgabe (Skill)?"
+        },
+        {
+                "text": "Wo steht MCP auf der Karte?",
+                "options": [
+                        "In der Schleife, weil es den Ablauf steuert.",
+                        "Unter Tools, als Weg, Tools von Servern zu beziehen.",
+                        "Unter Kontext, weil es Beschreibungen liefert.",
+                        "Unter Grenzen, weil es Rechte vergibt."
+                ],
+                "correct": 1,
+                "explanation": "MCP standardisiert den Anschluss von Systemen. Der Host bezieht Tool-Beschreibungen vom Server und legt sie in die Tool-Liste; die Schleife bleibt unverändert. Deshalb steht MCP rechts, neben den eigenen Tools."
+        },
+        {
+                "text": "Wo steht der Workflow auf der Karte?",
+                "options": [
+                        "In der Schleife, als Sonderfall des Agenten.",
+                        "Unter Kontext, als Anweisungsfolge.",
+                        "Außerhalb der Schleife – die Schritte legt der Programmierer vorab fest.",
+                        "Unter Grenzen, weil er die Autonomie begrenzt."
+                ],
+                "correct": 2,
+                "explanation": "Im Workflow bestimmt das Modell den nächsten Schritt nicht. Er ist kein Agent, sondern die Alternative dazu: vorhersagbar, günstiger, leichter zu testen. Faustregel: Wo beides geht, der Workflow."
+        },
+        {
+                "text": "Was bedeutet der Tag ZUFUHR?",
+                "options": [
+                        "Der Begriff ist Bestandteil der Entscheidungsschleife.",
+                        "Der Begriff liefert Kontext oder Tools in die Schleife, ist selbst aber nicht agentisch.",
+                        "Der Begriff begrenzt oder misst die Schleife.",
+                        "Der Begriff ist veraltet und nur noch zur Abgrenzung aufgeführt."
+                ],
+                "correct": 1,
+                "explanation": "Drei Tags: SCHLEIFE (macht agentisch), ZUFUHR (Kontext oder Tool), RAHMEN (begrenzt, prüft, misst).",
+                "section": "Tags und Leitfragen"
+        },
+        {
+                "text": "Welchen Tag trägt Prompt Injection – und warum?",
+                "options": [
+                        "SCHLEIFE, weil sie den Ablauf verändert.",
+                        "ZUFUHR, weil sie über ein Tool-Ergebnis in den Kontext gelangt.",
+                        "RAHMEN, weil sie eine Angriffsfläche ist, gegen die Grenzen gesetzt werden.",
+                        "Keinen – sie ist kein Baustein des Harness."
+                ],
+                "correct": 2,
+                "explanation": "Prompt Injection ist kein Baustein, sondern eine Angriffsfläche. Sie steht außen bei den Grenzen, weil dort die Verteidigung liegt: Rechte und Freigaben im Harness. Das Modell selbst kann Anweisung und Eingabe nicht unterscheiden."
+        },
+        {
+                "text": "Welche Leitfrage gehört zur Position Tools?",
+                "options": [
+                        "Was soll immer gelten?",
+                        "Wer bestimmt den nächsten Schritt?",
+                        "Wer stellt die Fähigkeit bereit – mein Programm oder ein System für viele Programme?",
+                        "Was darf der Agent tun, ohne dass jemand zuschaut?"
+                ],
+                "correct": 2,
+                "explanation": "Jede Position hat eine Leitfrage. Kontext: Was muss das Modell wissen – immer oder nur bei dieser Aufgabe? Schleife: Wer bestimmt den nächsten Schritt? Tools: Wer stellt die Fähigkeit bereit? Grenzen: Was darf der Agent ohne Aufsicht – und woran merke ich, dass er es richtig tut?"
+        },
+        {
+                "text": "Tool Search und Code Execution stehen auf der Karte unter Tools. Was ändern sie – und was nicht?",
+                "options": [
+                        "Sie ändern das MCP-Protokoll, nicht den Host.",
+                        "Sie ändern, wie der Host Tool-Beschreibungen und Ergebnisse behandelt – nicht das Protokoll.",
+                        "Sie ersetzen die Agentenschleife durch Code.",
+                        "Sie verschieben Tools in den Kontext."
+                ],
+                "correct": 1,
+                "explanation": "Beide sind Antworten auf die Kontextkosten. Tool Search lädt Beschreibungen erst bei Bedarf; Code Execution lässt das Modell Code schreiben, der mehrere Tools aufruft, sodass nur das Endergebnis in den Kontext gelangt. Das Protokoll bleibt gleich."
+        },
+        {
+                "text": "Was steht bewusst nicht auf der Karte?",
+                "options": [
+                        "MCP, weil es ein Anbieter-Produkt ist.",
+                        "Skills, weil sie kein Harness-Bestandteil sind.",
+                        "Mehrere Agenten (A2A), Orchestrierungs-Frameworks, Gedächtnis über Dateien hinaus, Budgets, Evaluation im Betrieb.",
+                        "Die Grenzen, weil sie nicht zum Harness gehören."
+                ],
+                "correct": 2,
+                "explanation": "Die Karte beschränkt sich auf die Begriffe des Skripts. Was dort nicht behandelt wird, steht in einem Satz unter „Außerhalb dieser Karte“ – damit der Leser weiß, dass es fehlt, und nicht, dass es nicht existiert."
+        }
+];
+
+    let correctCount = 0;
+    let mistakeCount = 0;
+
+    function initQuiz() {
+        const container = document.getElementById('quiz-container');
+
+        questions.forEach((q, qIndex) => {
+            if (q.section) {
+                const sec = document.createElement('div');
+                sec.className = 'section-title';
+                sec.textContent = q.section;
+                container.appendChild(sec);
+            }
+
+            const card = document.createElement('div');
+            card.className = 'quiz-card';
+            card.id = `question-card-${qIndex}`;
+
+            const title = document.createElement('div');
+            title.className = 'question-title';
+            title.textContent = `Frage ${qIndex + 1} von ${questions.length}`;
+
+            const text = document.createElement('div');
+            text.className = 'question-text';
+            text.textContent = q.text;
+
+            card.appendChild(title);
+            card.appendChild(text);
+
+            if (q.code) {
+                const code = document.createElement('pre');
+                code.className = 'question-code';
+                code.textContent = q.code;
+                card.appendChild(code);
+            }
+
+            const optionsContainer = document.createElement('div');
+            optionsContainer.className = 'options';
+
+            q.options.forEach((opt, optIndex) => {
+                const btn = document.createElement('button');
+                btn.textContent = opt;
+                btn.onclick = () => handleAnswer(qIndex, optIndex, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            const feedback = document.createElement('div');
+            feedback.className = 'feedback';
+            feedback.id = `feedback-${qIndex}`;
+
+            card.appendChild(optionsContainer);
+            card.appendChild(feedback);
+            container.appendChild(card);
+        });
+    }
+
+    function handleAnswer(qIndex, optIndex, btnElement) {
+        const q = questions[qIndex];
+        const card = document.getElementById(`question-card-${qIndex}`);
+        const feedback = document.getElementById(`feedback-${qIndex}`);
+
+        if (card.classList.contains('completed')) return;
+
+        if (optIndex === q.correct) {
+            btnElement.classList.add('correct');
+            card.classList.add('completed');
+            card.querySelectorAll('button').forEach(b => b.disabled = true);
+            feedback.className = 'feedback correct-feedback';
+            feedback.innerHTML = `<strong>Richtig.</strong> ${q.explanation}`;
+            feedback.style.display = 'block';
+            correctCount++;
+            updateProgress();
+        } else {
+            btnElement.classList.add('wrong');
+            btnElement.disabled = true;
+            mistakeCount++;
+            document.getElementById('mistake-counter').textContent = mistakeCount;
+            feedback.className = 'feedback wrong-feedback';
+            feedback.innerHTML = `<strong>Falsch.</strong> Noch einmal versuchen.`;
+            feedback.style.display = 'block';
+        }
+    }
+
+    function updateProgress() {
+        const percent = Math.round((correctCount / questions.length) * 100);
+        document.getElementById('progress-bar').style.width = percent + '%';
+        document.getElementById('progress-text').textContent = percent + '%';
+        if (correctCount === questions.length) {
+            document.getElementById('final-mistakes').textContent = mistakeCount;
+            document.getElementById('final-result').style.display = 'block';
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", initQuiz);
+</script>
+
+<div class="footer-note">
+    Stand: 4. Dezember 2026 · Eigenständige HTML-Datei ohne Build-Schritt · geeignet für GitHub Pages.
+</div>
+
+</body>
+</html>

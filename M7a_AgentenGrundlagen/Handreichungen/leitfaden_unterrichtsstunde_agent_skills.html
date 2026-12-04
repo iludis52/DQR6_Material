@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="de" data-thema="handout-gruen" style="--zoom:1.1;--breite-override:1300px">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leitfaden für die Unterrichtsstunde: Agent Skills</title>
+
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--arbeit-bg, #e4e7eb);
+  padding: var(--arbeit-innen, 26px);
+  padding-bottom: 60px;
+}
+
+/* ==========================================================================
+   Stile (Themes) — steuern ausschließlich das Dokument, nicht die App.
+   Dieser Block wird beim HTML-Export mitgesichert.
+   ========================================================================== */
+:root {
+  --zoom: 1;
+  --dok-violett: #7e22ce;        /* Frontmatter und Seitenumbrüche */
+  --mermaid-massstab: 1;         /* Diagrammgröße relativ zur Mermaid-Eigengröße */
+  --mermaid-mindest: .8;         /* stärker wird nicht verkleinert — dann wird gescrollt */
+}
+
+/* -- Handout /blau: die Word-Vorlage als Bildschirm-Entsprechung ---------- */
+html[data-thema="handout-blau"] {
+  --arbeit-bg:  #e4e7eb;
+  --dok-bg:     #ffffff;
+  --dok-fg:     #14202b;
+  --dok-akzent: #0969DA;
+  --dok-leise:  #5a6b7b;
+  --dok-linie:  #dbe1e8;
+  --dok-schrift: Arial, "Helvetica Neue", sans-serif;
+  --dok-code-schrift: Consolas, "Courier New", monospace;
+  --dok-fs: 11.2pt; --dok-lh: 1.55;
+  --dok-breite: 21cm;
+  --dok-innen: 2.4cm 2.5cm 2.6cm;
+  --dok-code-bg: #f5f7fa;
+  --dok-tab-kopf: #eef3f9;
+}
+/* -- Handout /grün: gleiche Struktur, eigener Farbklang ------------------- */
+html[data-thema="handout-gruen"] {
+  --arbeit-bg:  #e6eae4;
+  --dok-bg:     #fffefa;
+  --dok-fg:     #17241d;
+  --dok-akzent: #0f7a4f;
+  --dok-leise:  #55685e;
+  --dok-linie:  #dae2dc;
+  --dok-schrift: Arial, "Helvetica Neue", sans-serif;
+  --dok-code-schrift: Consolas, "Courier New", monospace;
+  --dok-fs: 11.2pt; --dok-lh: 1.55;
+  --dok-breite: 21cm;
+  --dok-innen: 2.4cm 2.5cm 2.6cm;
+  --dok-code-bg: #f4f8f5;
+  --dok-tab-kopf: #edf5f0;
+}
+/* -- Beamer: Projektion, hoher Kontrast, große Schrift -------------------- */
+html[data-thema="beamer"] {
+  --arbeit-bg:  #0d1319;
+  --dok-bg:     #141c24;
+  --dok-fg:     #e8eef4;
+  --dok-akzent: #4da3ff;
+  --dok-leise:  #93a4b4;
+  --dok-linie:  #2b3947;
+  --dok-schrift: "Segoe UI", Arial, sans-serif;
+  --dok-code-schrift: Consolas, "Courier New", monospace;
+  --dok-fs: 17pt; --dok-lh: 1.6;
+  --dok-breite: 30cm;
+  --dok-innen: 2cm 2.4cm 3cm;
+  --dok-code-bg: #0d151d;
+  --dok-tab-kopf: #1b2733;
+  --dok-schatten: none;
+  --dok-radius: 6px;
+  --dok-violett: #d8a5ff;
+  --mermaid-massstab: 1.35;
+}
+/* -- Vollbreite: randlos, nutzt die ganze Fensterbreite ------------------- */
+html[data-thema="voll"] {
+  --arbeit-bg:  #ffffff;
+  --dok-bg:     #ffffff;
+  --dok-fg:     #16202a;
+  --dok-akzent: #0969DA;
+  --dok-leise:  #5a6b7b;
+  --dok-linie:  #e0e5ea;
+  --dok-schrift: "Segoe UI", Arial, sans-serif;
+  --dok-code-schrift: Consolas, "Courier New", monospace;
+  --dok-fs: 11.5pt; --dok-lh: 1.6;
+  --dok-breite: 100%;
+  --dok-innen: 22px 30px 80px;
+  --dok-code-bg: #f6f8fa;
+  --dok-tab-kopf: #f2f5f8;
+  --dok-schatten: none;
+  --dok-radius: 0;
+  --arbeit-innen: 0;
+}
+/* -- GitHub: vertraute Vorschau, betont neutral --------------------------- */
+html[data-thema="github"] {
+  --arbeit-bg:  #f0f2f5;
+  --dok-bg:     #ffffff;
+  --dok-fg:     #1f2328;
+  --dok-akzent: #0969DA;
+  --dok-leise:  #656d76;
+  --dok-linie:  #d1d9e0;
+  --dok-schrift: -apple-system, "Segoe UI", "Noto Sans", Arial, sans-serif;
+  --dok-code-schrift: ui-monospace, Consolas, monospace;
+  --dok-fs: 12pt; --dok-lh: 1.6;
+  --dok-breite: 22cm;
+  --dok-innen: 2cm 2.2cm 3cm;
+  --dok-code-bg: #f6f8fa;
+  --dok-tab-kopf: #f6f8fa;
+  --dok-radius: 6px;
+  --dok-rahmen: 1px solid #d1d9e0;
+  --dok-schatten: none;
+}
+
+/* ==========================================================================
+   Blatt und Dokumentsatz
+   ========================================================================== */
+.blatt {
+  margin: 0 auto;
+  max-width: var(--breite-override, var(--dok-breite, 21cm));
+  background: var(--dok-bg, #fff);
+  color: var(--dok-fg, #14202b);
+  padding: var(--dok-innen, 2.4cm 2.5cm 2.6cm);
+  box-shadow: var(--dok-schatten, 0 1px 3px rgba(15,30,50,.14), 0 12px 32px rgba(15,30,50,.10));
+  border-radius: var(--dok-radius, 3px);
+  border: var(--dok-rahmen, none);
+}
+
+.dokument {
+  font-family: var(--dok-schrift);
+  font-size: calc(var(--dok-fs) * var(--zoom, 1));
+  line-height: var(--dok-lh);
+  color: var(--dok-fg);
+  overflow-wrap: break-word;
+}
+.dokument > :first-child { margin-top: 0; }
+.dokument p { margin: 0 0 .85em; }
+
+.dokument h1, .dokument h2, .dokument h3,
+.dokument h4, .dokument h5, .dokument h6 {
+  font-family: var(--dok-schrift);
+  line-height: 1.25; margin: 1.6em 0 .5em;
+  scroll-margin-top: 20px; break-after: avoid; page-break-after: avoid;
+}
+.dokument h1 {
+  font-size: 1.9em; color: var(--dok-akzent);
+  margin-top: 0; padding-bottom: .28em;
+  border-bottom: 2px solid var(--dok-akzent);
+}
+.dokument h2 {
+  font-size: 1.42em; color: var(--dok-akzent);
+  padding-bottom: .2em; border-bottom: 1px solid var(--dok-linie);
+}
+.dokument h3 { font-size: 1.16em; }
+.dokument h4 { font-size: 1.02em; color: var(--dok-leise); }
+
+/* GitHub setzt Überschriften neutral — deutlicher Unterschied zum Handout */
+html[data-thema="github"] .dokument h1,
+html[data-thema="github"] .dokument h2 {
+  color: var(--dok-fg); font-weight: 600;
+  border-bottom: 1px solid var(--dok-linie);
+}
+html[data-thema="github"] .dokument h1 { font-size: 2em; }
+html[data-thema="github"] .dokument h2 { font-size: 1.5em; }
+html[data-thema="voll"] .dokument h1 { font-size: 1.7em; }
+
+.dokument a { color: var(--dok-akzent); text-decoration: none; border-bottom: 1px solid currentColor; }
+.dokument a:hover { opacity: .78; }
+.dokument a.md-verweis { border-bottom-style: dashed; cursor: pointer; }
+.dokument a.fehlt { color: #b42318; border-bottom-style: dotted; }
+
+.dokument ul, .dokument ol { margin: 0 0 .9em; padding-left: 1.5em; }
+.dokument li { margin: .22em 0; }
+.dokument li > ul, .dokument li > ol { margin-bottom: .2em; }
+.dokument li.aufgabe { list-style: none; margin-left: -1.35em; }
+.dokument li.aufgabe input { margin-right: .5em; }
+
+.dokument hr { border: 0; border-top: 1px solid var(--dok-linie); margin: 1.8em 0; }
+
+.dokument blockquote {
+  margin: 1em 0; padding: .1em 1.1em;
+  border-left: 3px solid var(--dok-linie); color: var(--dok-leise);
+}
+
+/* -- Tabellen: breite Tabellen scrollen, statt rechts herauszulaufen ------ */
+.tabelle-huelle {
+  margin: 1.1em 0; max-width: 100%;
+  overflow-x: auto; overflow-y: hidden;
+  border-radius: 3px;
+}
+.tabelle-huelle table { margin: 0; }
+.tabelle-huelle.scrollt { box-shadow: inset -14px 0 12px -14px rgba(0,0,0,.28); }
+.dokument table {
+  border-collapse: collapse; width: 100%;
+  margin: 1.1em 0; font-size: .94em;
+  break-inside: avoid;
+}
+.dokument th, .dokument td {
+  border: 1px solid var(--dok-linie);
+  padding: .46em .7em; text-align: left; vertical-align: top;
+}
+.dokument th { background: var(--dok-tab-kopf); font-weight: 700; }
+
+/* -- Code ----------------------------------------------------------------- */
+.dokument code {
+  font-family: var(--dok-code-schrift); font-size: .88em;
+  background: var(--dok-code-bg);
+  border: 1px solid var(--dok-linie); border-radius: 3px;
+  padding: .08em .32em;
+}
+.dokument pre {
+  background: var(--dok-code-bg);
+  border: 1px solid var(--dok-linie); border-left: 3px solid var(--dok-akzent);
+  border-radius: 4px; padding: .8em 1em; margin: 1em 0;
+  overflow-x: auto; break-inside: avoid;
+}
+.dokument pre code { background: none; border: 0; padding: 0; font-size: .86em; line-height: 1.5; }
+.sprach-marke {
+  display: block; font-family: var(--dok-code-schrift);
+  font-size: .68em; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--dok-leise); margin-bottom: .5em;
+}
+
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-built_in { color: #a2298c; }
+.hljs-string, .hljs-regexp, .hljs-attr { color: #0a7a44; }
+.hljs-number, .hljs-symbol { color: #b45309; }
+.hljs-comment, .hljs-quote { color: var(--dok-leise); font-style: italic; }
+.hljs-title, .hljs-function .hljs-title, .hljs-section { color: #0550ae; }
+.hljs-type, .hljs-class .hljs-title, .hljs-name { color: #0f766e; }
+.hljs-variable, .hljs-template-variable, .hljs-params { color: var(--dok-fg); }
+.hljs-meta, .hljs-doctag { color: #6b7280; }
+html[data-thema="beamer"] .hljs-keyword, html[data-thema="beamer"] .hljs-built_in,
+html[data-thema="beamer"] .hljs-literal, html[data-thema="beamer"] .hljs-selector-tag { color: #ff9ee0; }
+html[data-thema="beamer"] .hljs-string, html[data-thema="beamer"] .hljs-attr { color: #86efac; }
+html[data-thema="beamer"] .hljs-number { color: #fbbf24; }
+html[data-thema="beamer"] .hljs-title, html[data-thema="beamer"] .hljs-section { color: #7cc0ff; }
+html[data-thema="beamer"] .hljs-type, html[data-thema="beamer"] .hljs-name { color: #5eead4; }
+
+/* -- Abbildungen ---------------------------------------------------------- */
+.dokument img { max-width: 100%; height: auto; border-radius: 2px; }
+.dokument figure { margin: 1.3em 0; text-align: center; break-inside: avoid; }
+.dokument figure img { border: 1px solid var(--dok-linie); }
+.dokument figcaption { font-size: .84em; color: var(--dok-leise); margin-top: .55em; text-align: center; }
+.dokument figcaption .nummer { font-weight: 700; color: var(--dok-fg); }
+.bild-fehlt {
+  display: inline-block; padding: .7em 1em; text-align: left;
+  border: 1px dashed #d98b8b; border-radius: 4px;
+  background: #fdf3f3; color: #a83232; font-size: .85em;
+}
+html[data-thema="beamer"] .bild-fehlt { background: #2a1a1a; border-color: #7a4040; color: #ff9b9b; }
+
+/* -- Mermaid -------------------------------------------------------------- */
+/* Diagramme erscheinen in Mermaid-Eigengröße (mal Zoom und Stil-Maßstab),
+   passen sich schmaleren Blättern an, werden dabei aber höchstens auf
+   --mermaid-mindest verkleinert. Breitere Diagramme scrollen seitlich —
+   wie breite Tabellen —, statt unlesbar klein zu werden.
+   --mm-b (Eigenbreite aus der viewBox) setzt das Skript je Diagramm. */
+.mermaid-huelle {
+  margin: 1.3em 0; text-align: center; break-inside: avoid;
+  overflow-x: auto; overflow-y: hidden;
+}
+.mermaid { display: block; }
+.mermaid > svg {
+  --mm-soll: calc(var(--mm-b, 600px) * var(--zoom, 1) * var(--mermaid-massstab, 1));
+  display: block; margin: 0 auto;
+  width: min(100%, var(--mm-soll));
+  min-width: calc(var(--mm-soll) * var(--mermaid-mindest, .8));
+  max-width: none; height: auto;
+}
+.mermaid-fehler {
+  text-align: left; font-family: var(--dok-code-schrift); font-size: .8em;
+  border: 1px dashed #d98b8b; background: #fdf3f3; color: #a83232;
+  padding: .7em 1em; border-radius: 4px; white-space: pre-wrap;
+}
+
+/* -- Hinweisboxen (Hausstil) ---------------------------------------------- */
+.callout {
+  --box-farbe: var(--dok-akzent);
+  --box-flaeche: #f3f8ff;
+  margin: 1.15em 0; padding: .85em 1.1em .9em;
+  border: 1px solid var(--box-farbe);
+  border-left: 4px solid var(--box-farbe);
+  border-radius: 4px; background: var(--box-flaeche);
+  break-inside: avoid;
+}
+.callout > :last-child { margin-bottom: 0; }
+.callout-titel { font-weight: 700; color: var(--box-farbe); margin: 0 0 .4em; font-size: .95em; }
+.callout-konzept, .callout-hinweis, .callout-note { --box-farbe: #0969DA; --box-flaeche: #f2f8ff; }
+.callout-warnung, .callout-warning, .callout-caution { --box-farbe: #b45309; --box-flaeche: #fffaf0; }
+.callout-tipp, .callout-tip, .callout-faustregel { --box-farbe: #17803d; --box-flaeche: #f2fbf5; }
+.callout-prompt { --box-farbe: #4f46e5; --box-flaeche: #f5f4ff; }
+.callout-tool { --box-farbe: #0f766e; --box-flaeche: #f0fbfa; }
+.callout-merke, .callout-important { --box-farbe: #7e22ce; --box-flaeche: #faf5ff; }
+html[data-thema="handout-gruen"] .callout-konzept,
+html[data-thema="handout-gruen"] .callout-hinweis,
+html[data-thema="handout-gruen"] .callout-note { --box-farbe: #0f7a4f; --box-flaeche: #f1f9f4; }
+html[data-thema="beamer"] .callout { --box-flaeche: rgba(255,255,255,.05); }
+html[data-thema="beamer"] .callout-konzept, html[data-thema="beamer"] .callout-hinweis,
+html[data-thema="beamer"] .callout-note    { --box-farbe: #6cb6ff; }
+html[data-thema="beamer"] .callout-warnung, html[data-thema="beamer"] .callout-warning,
+html[data-thema="beamer"] .callout-caution { --box-farbe: #f5b544; }
+html[data-thema="beamer"] .callout-tipp, html[data-thema="beamer"] .callout-tip,
+html[data-thema="beamer"] .callout-faustregel { --box-farbe: #6ee7a8; }
+html[data-thema="beamer"] .callout-prompt  { --box-farbe: #a5a0ff; }
+html[data-thema="beamer"] .callout-tool    { --box-farbe: #5eead4; }
+html[data-thema="beamer"] .callout-merke, html[data-thema="beamer"] .callout-important { --box-farbe: #d8a5ff; }
+
+/* -- Kopfzeile aus dem Frontmatter ---------------------------------------- */
+.dok-kopf {
+  margin: 0 0 1.8em; padding-bottom: .9em;
+  border-bottom: 1px solid var(--dok-linie);
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 1em; font-size: .82em; color: var(--dok-leise);
+}
+.dok-kopf .titel { font-weight: 700; color: var(--dok-fg); font-size: 1.06em; }
+
+/* -- Frontmatter-Felder (z. B. name/description von Skills) --------------- */
+.dok-frontmatter {
+  margin: 0 0 1.5em; color: var(--dok-violett); font-style: italic;
+  font-size: .92em; line-height: 1.5;
+}
+.dok-frontmatter .fm-feld { margin: .2em 0; white-space: pre-line; }
+.dok-frontmatter .fm-schluessel { font-weight: 700; }
+
+/* -- Seitenumbruch-Marken aus digitalisierten Büchern: <!-- Seitenumbruch --> -- */
+.seitenumbruch {
+  display: flex; align-items: center; gap: .8em; margin: 1.4em 0;
+  color: var(--dok-violett); font-style: italic; font-size: .85em;
+  break-inside: avoid;
+}
+.seitenumbruch::before, .seitenumbruch::after {
+  content: ""; flex: 1; border-top: 1px dashed currentColor; opacity: .55;
+}
+.seitenumbruch-inline { color: var(--dok-violett); font-style: italic; font-size: .85em; }
+
+/* -- Fußnoten ------------------------------------------------------------- */
+.dokument .footnotes {
+  margin-top: 2.4em; padding-top: .9em;
+  border-top: 1px solid var(--dok-linie);
+  font-size: .86em; color: var(--dok-leise);
+}
+.dokument .footnotes ol { padding-left: 1.3em; }
+.dokument .footnote-backref { border-bottom: none; }
+
+/* ==========================================================================
+   Druck (A4, unabhängig vom gewählten Bildschirmstil)
+   ========================================================================== */
+@page { size: A4; margin: 20mm 18mm 22mm; }
+@media print {
+  .blatt {
+    max-width: none; padding: 0; box-shadow: none;
+    border: none; border-radius: 0; background: #fff;
+  }
+  .dokument { color: #000; font-size: 11pt; }
+  .dokument a { color: #000; border-bottom: none; }
+  .tabelle-huelle { overflow: visible; box-shadow: none; }
+  .mermaid-huelle { overflow: visible; }
+  .mermaid > svg { min-width: 0; }
+  .dok-frontmatter, .seitenumbruch, .seitenumbruch-inline { color: #6b21a8; }
+  .dokument pre, .dokument table, .dokument figure,
+  .callout, .mermaid-huelle { break-inside: avoid; }
+  .dokument h1, .dokument h2, .dokument h3 { break-after: avoid; }
+}
+
+</style>
+</head>
+<body>
+<article class="blatt">
+<div class="dokument" id="dokument"><h1 data-zeile-von="0" id="leitfaden-fuer-die-unterrichtsstunde-agent-skills">Leitfaden für die Unterrichtsstunde: Agent Skills</h1>
+<h2 data-zeile-von="2" id="ziel-der-stunde">Ziel der Stunde</h2>
+<p data-zeile-von="4">Die Lernenden sollen <strong>Agent Skills als Architekturbaustein einordnen können</strong>. Im Mittelpunkt steht nicht das Dateiformat an sich, sondern die Frage:</p>
+<blockquote data-zeile-von="6">
+<p data-zeile-von="6"><strong>Welches Problem lösen Agent Skills – und wann sind sie gegenüber System-Prompt, RAG, LangGraph oder Tools die passendere Lösung?</strong></p>
+</blockquote>
+<p data-zeile-von="8">Am Ende der Stunde sollen die Lernenden erklären können,</p>
+<ul data-zeile-von="10">
+<li data-zeile-von="10">was ein Agent Skill grundsätzlich ist,</li>
+<li data-zeile-von="11">wie <code>name</code>, <code>description</code> und <code>SKILL.md</code> zusammenspielen,</li>
+<li data-zeile-von="12">was mit <strong>Progressive Disclosure</strong> gemeint ist,</li>
+<li data-zeile-von="13">wie sich Skills von RAG und expliziter LangGraph-Orchestrierung unterscheiden,</li>
+<li data-zeile-von="14">warum deterministische Prüfschritte besser in Code als in freie Modellgenerierung gehören.</li>
+</ul>
+<hr data-zeile-von="16">
+<h2 data-zeile-von="18" id="grundidee-der-vermittlung">Grundidee der Vermittlung</h2>
+<p data-zeile-von="20">Die Stunde folgt dem Prinzip:</p>
+<p data-zeile-von="22"><strong>Problem erleben → Mechanismus einführen → Architektur einordnen → Transfer leisten</strong></p>
+<p data-zeile-von="24">Die Lernenden kennen bereits RAG und LangGraph. Dieses Vorwissen wird bewusst genutzt.</p>
+<p data-zeile-von="26">Die zentrale Leitfrage lautet:</p>
+<blockquote data-zeile-von="28">
+<p data-zeile-von="28"><strong>Wann brauche ich Wissen, wann einen Ablauf, wann einen Kontrollfluss und wann ein Tool?</strong></p>
+</blockquote>
+<p data-zeile-von="30">Als vereinfachtes mentales Modell:</p>
+<ul data-zeile-von="32">
+<li data-zeile-von="32"><strong>System-/Agent-Instruktionen:</strong> Was soll immer gelten?</li>
+<li data-zeile-von="33"><strong>RAG:</strong> Welche Information brauche ich jetzt?</li>
+<li data-zeile-von="34"><strong>LangGraph:</strong> Welcher Kontrollfluss soll explizit modelliert werden?</li>
+<li data-zeile-von="35"><strong>Agent Skill:</strong> Welche wiederverwendbare Arbeitsweise bzw. welcher spezialisierte Kontext soll bei einer passenden Aufgabe verfügbar werden?</li>
+<li data-zeile-von="36"><strong>Tool/Skript:</strong> Welche Operation soll deterministisch ausgeführt oder geprüft werden?</li>
+</ul>
+<hr data-zeile-von="38">
+<h2 data-zeile-von="40" id="moeglicher-stundenverlauf">Möglicher Stundenverlauf</h2>
+<h3 data-zeile-von="42" id="1-einstieg-warum-reicht-ein-normales-modell-nicht">1. Einstieg: Warum reicht ein normales Modell nicht?</h3>
+<p data-zeile-von="44">Mit einer einfachen Anfrage starten, z. B.:</p>
+<blockquote data-zeile-von="46">
+<p data-zeile-von="46">„Ich brauche etwas, das mich wach macht.“</p>
+</blockquote>
+<p data-zeile-von="48">Zunächst ohne Skill beantworten lassen.</p>
+<p data-zeile-von="50">Danach die hausinternen Regeln des Kaffee-Skills zeigen, etwa:</p>
+<ul data-zeile-von="52">
+<li data-zeile-von="52">Mengen nur in Gramm,</li>
+<li data-zeile-von="53">genau drei Schritte,</li>
+<li data-zeile-von="54">Temperatur mit Toleranz,</li>
+<li data-zeile-von="55">definierte Schlusszeile.</li>
+</ul>
+<p data-zeile-von="57">Leitfrage an die Gruppe:</p>
+<blockquote data-zeile-von="59">
+<p data-zeile-von="59"><strong>Woher sollte das Modell diese Regeln kennen?</strong></p>
+</blockquote>
+<p data-zeile-von="61">Ziel: Der Bedarf für einen Skill entsteht aus einem konkreten Problem.</p>
+<hr data-zeile-von="63">
+<h3 data-zeile-von="65" id="2-einen-skill-sichtbar-machen">2. Einen Skill sichtbar machen</h3>
+<p data-zeile-von="67">Die <code>SKILL.md</code> des Kaffee-Beispiels zeigen.</p>
+<p data-zeile-von="69">Dabei drei Ebenen unterscheiden:</p>
+<ul data-zeile-von="71">
+<li data-zeile-von="71"><code>name</code> → Identität des Skills</li>
+<li data-zeile-von="72"><code>description</code> → <strong>Wann</strong> ist der Skill relevant?</li>
+<li data-zeile-von="73">Markdown-Inhalt → <strong>Wie</strong> soll die Aufgabe ausgeführt werden?</li>
+</ul>
+<p data-zeile-von="75">Merksatz:</p>
+<blockquote data-zeile-von="77">
+<p data-zeile-von="77"><strong><code>description</code> entscheidet über Relevanz, der Skill-Inhalt über die Ausführung.</strong></p>
+</blockquote>
+<p data-zeile-von="79">An dieser Stelle noch nicht zu viele Spezifikationsdetails behandeln.</p>
+<hr data-zeile-von="81">
+<h3 data-zeile-von="83" id="3-progressive-disclosure-erklaeren">3. Progressive Disclosure erklären</h3>
+<p data-zeile-von="85">Nun den zweiten Skill, z. B. Tee, ergänzen.</p>
+<p data-zeile-von="87">Frage:</p>
+<blockquote data-zeile-von="89">
+<p data-zeile-von="89"><strong>Muss der Agent immer den vollständigen Inhalt aller Skills kennen?</strong></p>
+</blockquote>
+<p data-zeile-von="91">Darauf aufbauend das Prinzip erklären:</p>
+<ol data-zeile-von="93">
+<li data-zeile-von="93">Metadaten aller Skills stehen für die Auswahl bereit.</li>
+<li data-zeile-von="94">Erst bei passender Anfrage wird der vollständige Skill geladen.</li>
+<li data-zeile-von="95">Weitere Ressourcen wie <code>scripts/</code> oder <code>references/</code> werden nur bei Bedarf genutzt.</li>
+</ol>
+<p data-zeile-von="97">Das Notebook macht diesen Ablauf sichtbar:</p>
+<pre data-zeile-von="99"><span class="sprach-marke">text</span><code class="hljs language-text">Nutzeranfrage
+    ↓
+Katalog aus name + description
+    ↓
+passenden Skill auswählen
+    ↓
+SKILL.md laden
+    ↓
+Aufgabe mit den zusätzlichen Anweisungen bearbeiten
+</code></pre>
+<p data-zeile-von="111">Wichtig: Die modellbasierte Auswahl im Notebook ist eine <strong>didaktische Simulation</strong>. Die konkrete Aktivierungslogik hängt von der jeweiligen Runtime ab.</p>
+<hr data-zeile-von="113">
+<h3 data-zeile-von="115" id="4-anschluss-an-vorhandenes-vorwissen">4. Anschluss an vorhandenes Vorwissen</h3>
+<p data-zeile-von="117">Die Lernenden sollen Agent Skills jetzt in bekannte Konzepte einordnen.</p>
+<p data-zeile-von="119">Leitfragen:</p>
+<ul data-zeile-von="121">
+<li data-zeile-von="121">Wann wäre ein <strong>RAG-System</strong> sinnvoller als ein Skill?</li>
+<li data-zeile-von="122">Wann sollte ein Ablauf explizit in <strong>LangGraph</strong> modelliert werden?</li>
+<li data-zeile-von="123">Wann reicht ein guter <strong>System-Prompt</strong>?</li>
+<li data-zeile-von="124">Wann ist ein Skill sinnvoll, weil lokale Regeln oder wiederkehrende Arbeitsweisen gebündelt werden sollen?</li>
+</ul>
+<p data-zeile-von="126">Hilfreiche Kurzform:</p>
+<div class="tabelle-huelle"><table data-zeile-von="128">
+<thead>
+<tr>
+<th>Mechanismus</th>
+<th>Kernfrage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>System Prompt</td>
+<td>Was gilt immer?</td>
+</tr>
+<tr>
+<td>RAG</td>
+<td>Welche Information brauche ich?</td>
+</tr>
+<tr>
+<td>LangGraph</td>
+<td>Welcher Kontrollfluss ist nötig?</td>
+</tr>
+<tr>
+<td>Skill</td>
+<td>Welche Arbeitsweise soll bei Bedarf verfügbar sein?</td>
+</tr>
+<tr>
+<td>Tool</td>
+<td>Was soll deterministisch ausgeführt werden?</td>
+</tr>
+</tbody>
+</table></div>
+<hr data-zeile-von="136">
+<h3 data-zeile-von="138" id="5-aktivierung-testen">5. Aktivierung testen</h3>
+<p data-zeile-von="140">Nun nicht nur offensichtliche Fälle testen, sondern auch Grenzfälle:</p>
+<ul data-zeile-von="142">
+<li data-zeile-von="142">„Ich möchte Filterkaffee.“</li>
+<li data-zeile-von="143">„Ich brauche etwas, das mich wach macht.“</li>
+<li data-zeile-von="144">„Erkläre mir die Wirkung von Koffein.“</li>
+</ul>
+<p data-zeile-von="146">Vor jedem Lauf kurz abstimmen lassen:</p>
+<blockquote data-zeile-von="148">
+<p data-zeile-von="148"><strong>Welcher Skill sollte greifen – und warum?</strong></p>
+</blockquote>
+<p data-zeile-von="150">Dadurch wird sichtbar, dass die <code>description</code> nicht nur Dokumentation ist, sondern für die Aktivierung relevant sein kann.</p>
+<hr data-zeile-von="152">
+<h3 data-zeile-von="154" id="6-deterministisch-vs-probabilistisch">6. Deterministisch vs. probabilistisch</h3>
+<p data-zeile-von="156">Anschließend die einfache Prüffunktion verwenden.</p>
+<p data-zeile-von="158">Frage:</p>
+<blockquote data-zeile-von="160">
+<p data-zeile-von="160"><strong>Welche Regeln sollte das Modell beurteilen – und welche können wir exakt prüfen?</strong></p>
+</blockquote>
+<p data-zeile-von="162">Beispiele:</p>
+<ul data-zeile-von="164">
+<li data-zeile-von="164">„Punktesumme = 100“ → deterministisch</li>
+<li data-zeile-von="165">„genau drei Schritte“ → deterministisch</li>
+<li data-zeile-von="166">„sprachlich angemessen“ → urteilsabhängig</li>
+</ul>
+<p data-zeile-von="168">Merksatz:</p>
+<blockquote data-zeile-von="170">
+<p data-zeile-von="170"><strong>Das Modell formuliert und bewertet offene Aufgaben; deterministische Werkzeuge prüfen eindeutig entscheidbare Regeln.</strong></p>
+</blockquote>
+<hr data-zeile-von="172">
+<h3 data-zeile-von="174" id="7-vertiefung-tool-use">7. Vertiefung: Tool-Use</h3>
+<p data-zeile-von="176">Im erweiterten Notebook wird die Prüflogik in ein Skript unter <code>scripts/</code> ausgelagert.</p>
+<p data-zeile-von="178">Damit entsteht die dritte Ebene:</p>
+<pre data-zeile-von="180"><span class="sprach-marke">text</span><code class="hljs language-text">Skill aktivieren
+    ↓
+Modell erzeugt Ergebnis
+    ↓
+Skill-Skript wird ausgeführt
+    ↓
+deterministisches Prüfergebnis
+</code></pre>
+<p data-zeile-von="190">Wichtig hervorheben:</p>
+<blockquote data-zeile-von="192">
+<p data-zeile-von="192">Ein Skill kann Anweisungen und ausführbare Ressourcen bündeln.</p>
+</blockquote>
+<p data-zeile-von="194">Ebenso klarstellen:</p>
+<blockquote data-zeile-von="196">
+<p data-zeile-von="196">Das Skript im Skill ist nicht automatisch dasselbe wie standardisiertes Function Calling. Wie Tools ausgeführt werden, hängt von der Runtime ab.</p>
+</blockquote>
+<hr data-zeile-von="198">
+<h2 data-zeile-von="200" id="transferphase">Transferphase</h2>
+<p data-zeile-von="202">Nach dem Kaffee-/Tee-Beispiel auf das realistischere Prüfungsbeispiel aus dem Handout wechseln.</p>
+<p data-zeile-von="204">Mögliche Aufgabe:</p>
+<blockquote data-zeile-von="206">
+<p data-zeile-von="206">„Welche Bestandteile eines Prüfungsprozesses gehören in den Skill, welche in ein Skript, welche eventuell in RAG und welche in einen expliziten LangGraph-Workflow?“</p>
+</blockquote>
+<p data-zeile-von="208">Ziel ist nicht mehr das Nachbauen des Beispiels, sondern eine <strong>Architekturentscheidung</strong>.</p>
+<hr data-zeile-von="210">
+<h2 data-zeile-von="212" id="abschlussfrage">Abschlussfrage</h2>
+<p data-zeile-von="214">Zum Ende der Stunde eine kurze Entscheidungsfrage stellen:</p>
+<blockquote data-zeile-von="216">
+<p data-zeile-von="216"><strong>Wann würden Sie für eine neue Aufgabe einen Agent Skill bauen – und wann ausdrücklich nicht?</strong></p>
+</blockquote>
+<p data-zeile-von="218">Eine gute Antwort sollte mindestens berücksichtigen:</p>
+<ul data-zeile-von="220">
+<li data-zeile-von="220">wiederkehrende Aufgabe,</li>
+<li data-zeile-von="221">lokale oder domänenspezifische Regeln,</li>
+<li data-zeile-von="222">bedingte Aktivierung,</li>
+<li data-zeile-von="223">Abgrenzung zu RAG,</li>
+<li data-zeile-von="224">Abgrenzung zu expliziter Workflow-Orchestrierung,</li>
+<li data-zeile-von="225">mögliche deterministische Teilaufgaben.</li>
+</ul>
+<hr data-zeile-von="227">
+<h2 data-zeile-von="229" id="didaktischer-kern">Didaktischer Kern</h2>
+<p data-zeile-von="231">Die Stunde sollte nicht als „Einführung in <code>SKILL.md</code>“ gerahmt werden, sondern als:</p>
+<blockquote data-zeile-von="233">
+<p data-zeile-von="233"><strong>Einführung in eine weitere Form der Agent-Orchestrierung und Kontextbereitstellung.</strong></p>
+</blockquote>
+<p data-zeile-von="235">Die technische Struktur ist Mittel zum Zweck. Entscheidend ist, dass die Lernenden begründet entscheiden können, <strong>wann ein Skill architektonisch sinnvoll ist</strong>.</p>
+</div>
+</article>
+</body>
+</html>

@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="de" data-thema="handout-gruen" style="--zoom:1.1;--breite-override:1300px">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness-Karte</title>
+
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--arbeit-bg, #e4e7eb);
+  padding: var(--arbeit-innen, 26px);
+  padding-bottom: 60px;
+}
+
+/* ==========================================================================
+   Stile (Themes) — steuern ausschließlich das Dokument, nicht die App.
+   Dieser Block wird beim HTML-Export mitgesichert.
+   ========================================================================== */
+:root {
+  --zoom: 1;
+  --dok-violett: #7e22ce;        /* Frontmatter und Seitenumbrüche */
+  --mermaid-massstab: 1;         /* Diagrammgröße relativ zur Mermaid-Eigengröße */
+  --mermaid-mindest: .8;         /* stärker wird nicht verkleinert — dann wird gescrollt */
+}
+
+/* -- Handout /blau: die Word-Vorlage als Bildschirm-Entsprechung ---------- */
+html[data-thema="handout-blau"] {
+  --arbeit-bg:  #e4e7eb;
+  --dok-bg:     #ffffff;
+  --dok-fg:     #14202b;
+  --dok-akzent: #0969DA;
+  --dok-leise:  #5a6b7b;
+  --dok-linie:  #dbe1e8;
+  --dok-schrift: Arial, "Helvetica Neue", sans-serif;
+  --dok-code-schrift: Consolas, "Courier New", monospace;
+  --dok-fs: 11.2pt; --dok-lh: 1.55;
+  --dok-breite: 21cm;
+  --dok-innen: 2.4cm 2.5cm 2.6cm;
+  --dok-code-bg: #f5f7fa;
+  --dok-tab-kopf: #eef3f9;
+}
+/* -- Handout /grün: gleiche Struktur, eigener Farbklang ------------------- */
+html[data-thema="handout-gruen"] {
+  --arbeit-bg:  #e6eae4;
+  --dok-bg:     #fffefa;
+  --dok-fg:     #17241d;
+  --dok-akzent: #0f7a4f;
+  --dok-leise:  #55685e;
+  --dok-linie:  #dae2dc;
+  --dok-schrift: Arial, "Helvetica Neue", sans-serif;
+  --dok-code-schrift: Consolas, "Courier New", monospace;
+  --dok-fs: 11.2pt; --dok-lh: 1.55;
+  --dok-breite: 21cm;
+  --dok-innen: 2.4cm 2.5cm 2.6cm;
+  --dok-code-bg: #f4f8f5;
+  --dok-tab-kopf: #edf5f0;
+}
+/* -- Beamer: Projektion, hoher Kontrast, große Schrift -------------------- */
+html[data-thema="beamer"] {
+  --arbeit-bg:  #0d1319;
+  --dok-bg:     #141c24;
+  --dok-fg:     #e8eef4;
+  --dok-akzent: #4da3ff;
+  --dok-leise:  #93a4b4;
+  --dok-linie:  #2b3947;
+  --dok-schrift: "Segoe UI", Arial, sans-serif;
+  --dok-code-schrift: Consolas, "Courier New", monospace;
+  --dok-fs: 17pt; --dok-lh: 1.6;
+  --dok-breite: 30cm;
+  --dok-innen: 2cm 2.4cm 3cm;
+  --dok-code-bg: #0d151d;
+  --dok-tab-kopf: #1b2733;
+  --dok-schatten: none;
+  --dok-radius: 6px;
+  --dok-violett: #d8a5ff;
+  --mermaid-massstab: 1.35;
+}
+/* -- Vollbreite: randlos, nutzt die ganze Fensterbreite ------------------- */
+html[data-thema="voll"] {
+  --arbeit-bg:  #ffffff;
+  --dok-bg:     #ffffff;
+  --dok-fg:     #16202a;
+  --dok-akzent: #0969DA;
+  --dok-leise:  #5a6b7b;
+  --dok-linie:  #e0e5ea;
+  --dok-schrift: "Segoe UI", Arial, sans-serif;
+  --dok-code-schrift: Consolas, "Courier New", monospace;
+  --dok-fs: 11.5pt; --dok-lh: 1.6;
+  --dok-breite: 100%;
+  --dok-innen: 22px 30px 80px;
+  --dok-code-bg: #f6f8fa;
+  --dok-tab-kopf: #f2f5f8;
+  --dok-schatten: none;
+  --dok-radius: 0;
+  --arbeit-innen: 0;
+}
+/* -- GitHub: vertraute Vorschau, betont neutral --------------------------- */
+html[data-thema="github"] {
+  --arbeit-bg:  #f0f2f5;
+  --dok-bg:     #ffffff;
+  --dok-fg:     #1f2328;
+  --dok-akzent: #0969DA;
+  --dok-leise:  #656d76;
+  --dok-linie:  #d1d9e0;
+  --dok-schrift: -apple-system, "Segoe UI", "Noto Sans", Arial, sans-serif;
+  --dok-code-schrift: ui-monospace, Consolas, monospace;
+  --dok-fs: 12pt; --dok-lh: 1.6;
+  --dok-breite: 22cm;
+  --dok-innen: 2cm 2.2cm 3cm;
+  --dok-code-bg: #f6f8fa;
+  --dok-tab-kopf: #f6f8fa;
+  --dok-radius: 6px;
+  --dok-rahmen: 1px solid #d1d9e0;
+  --dok-schatten: none;
+}
+
+/* ==========================================================================
+   Blatt und Dokumentsatz
+   ========================================================================== */
+.blatt {
+  margin: 0 auto;
+  max-width: var(--breite-override, var(--dok-breite, 21cm));
+  background: var(--dok-bg, #fff);
+  color: var(--dok-fg, #14202b);
+  padding: var(--dok-innen, 2.4cm 2.5cm 2.6cm);
+  box-shadow: var(--dok-schatten, 0 1px 3px rgba(15,30,50,.14), 0 12px 32px rgba(15,30,50,.10));
+  border-radius: var(--dok-radius, 3px);
+  border: var(--dok-rahmen, none);
+}
+
+.dokument {
+  font-family: var(--dok-schrift);
+  font-size: calc(var(--dok-fs) * var(--zoom, 1));
+  line-height: var(--dok-lh);
+  color: var(--dok-fg);
+  overflow-wrap: break-word;
+}
+.dokument > :first-child { margin-top: 0; }
+.dokument p { margin: 0 0 .85em; }
+
+.dokument h1, .dokument h2, .dokument h3,
+.dokument h4, .dokument h5, .dokument h6 {
+  font-family: var(--dok-schrift);
+  line-height: 1.25; margin: 1.6em 0 .5em;
+  scroll-margin-top: 20px; break-after: avoid; page-break-after: avoid;
+}
+.dokument h1 {
+  font-size: 1.9em; color: var(--dok-akzent);
+  margin-top: 0; padding-bottom: .28em;
+  border-bottom: 2px solid var(--dok-akzent);
+}
+.dokument h2 {
+  font-size: 1.42em; color: var(--dok-akzent);
+  padding-bottom: .2em; border-bottom: 1px solid var(--dok-linie);
+}
+.dokument h3 { font-size: 1.16em; }
+.dokument h4 { font-size: 1.02em; color: var(--dok-leise); }
+
+/* GitHub setzt Überschriften neutral — deutlicher Unterschied zum Handout */
+html[data-thema="github"] .dokument h1,
+html[data-thema="github"] .dokument h2 {
+  color: var(--dok-fg); font-weight: 600;
+  border-bottom: 1px solid var(--dok-linie);
+}
+html[data-thema="github"] .dokument h1 { font-size: 2em; }
+html[data-thema="github"] .dokument h2 { font-size: 1.5em; }
+html[data-thema="voll"] .dokument h1 { font-size: 1.7em; }
+
+.dokument a { color: var(--dok-akzent); text-decoration: none; border-bottom: 1px solid currentColor; }
+.dokument a:hover { opacity: .78; }
+.dokument a.md-verweis { border-bottom-style: dashed; cursor: pointer; }
+.dokument a.fehlt { color: #b42318; border-bottom-style: dotted; }
+
+.dokument ul, .dokument ol { margin: 0 0 .9em; padding-left: 1.5em; }
+.dokument li { margin: .22em 0; }
+.dokument li > ul, .dokument li > ol { margin-bottom: .2em; }
+.dokument li.aufgabe { list-style: none; margin-left: -1.35em; }
+.dokument li.aufgabe input { margin-right: .5em; }
+
+.dokument hr { border: 0; border-top: 1px solid var(--dok-linie); margin: 1.8em 0; }
+
+.dokument blockquote {
+  margin: 1em 0; padding: .1em 1.1em;
+  border-left: 3px solid var(--dok-linie); color: var(--dok-leise);
+}
+
+/* -- Tabellen: breite Tabellen scrollen, statt rechts herauszulaufen ------ */
+.tabelle-huelle {
+  margin: 1.1em 0; max-width: 100%;
+  overflow-x: auto; overflow-y: hidden;
+  border-radius: 3px;
+}
+.tabelle-huelle table { margin: 0; }
+.tabelle-huelle.scrollt { box-shadow: inset -14px 0 12px -14px rgba(0,0,0,.28); }
+.dokument table {
+  border-collapse: collapse; width: 100%;
+  margin: 1.1em 0; font-size: .94em;
+  break-inside: avoid;
+}
+.dokument th, .dokument td {
+  border: 1px solid var(--dok-linie);
+  padding: .46em .7em; text-align: left; vertical-align: top;
+}
+.dokument th { background: var(--dok-tab-kopf); font-weight: 700; }
+
+/* -- Code ----------------------------------------------------------------- */
+.dokument code {
+  font-family: var(--dok-code-schrift); font-size: .88em;
+  background: var(--dok-code-bg);
+  border: 1px solid var(--dok-linie); border-radius: 3px;
+  padding: .08em .32em;
+}
+.dokument pre {
+  background: var(--dok-code-bg);
+  border: 1px solid var(--dok-linie); border-left: 3px solid var(--dok-akzent);
+  border-radius: 4px; padding: .8em 1em; margin: 1em 0;
+  overflow-x: auto; break-inside: avoid;
+}
+.dokument pre code { background: none; border: 0; padding: 0; font-size: .86em; line-height: 1.5; }
+.sprach-marke {
+  display: block; font-family: var(--dok-code-schrift);
+  font-size: .68em; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--dok-leise); margin-bottom: .5em;
+}
+
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-built_in { color: #a2298c; }
+.hljs-string, .hljs-regexp, .hljs-attr { color: #0a7a44; }
+.hljs-number, .hljs-symbol { color: #b45309; }
+.hljs-comment, .hljs-quote { color: var(--dok-leise); font-style: italic; }
+.hljs-title, .hljs-function .hljs-title, .hljs-section { color: #0550ae; }
+.hljs-type, .hljs-class .hljs-title, .hljs-name { color: #0f766e; }
+.hljs-variable, .hljs-template-variable, .hljs-params { color: var(--dok-fg); }
+.hljs-meta, .hljs-doctag { color: #6b7280; }
+html[data-thema="beamer"] .hljs-keyword, html[data-thema="beamer"] .hljs-built_in,
+html[data-thema="beamer"] .hljs-literal, html[data-thema="beamer"] .hljs-selector-tag { color: #ff9ee0; }
+html[data-thema="beamer"] .hljs-string, html[data-thema="beamer"] .hljs-attr { color: #86efac; }
+html[data-thema="beamer"] .hljs-number { color: #fbbf24; }
+html[data-thema="beamer"] .hljs-title, html[data-thema="beamer"] .hljs-section { color: #7cc0ff; }
+html[data-thema="beamer"] .hljs-type, html[data-thema="beamer"] .hljs-name { color: #5eead4; }
+
+/* -- Abbildungen ---------------------------------------------------------- */
+.dokument img { max-width: 100%; height: auto; border-radius: 2px; }
+.dokument figure { margin: 1.3em 0; text-align: center; break-inside: avoid; }
+.dokument figure img { border: 1px solid var(--dok-linie); }
+.dokument figcaption { font-size: .84em; color: var(--dok-leise); margin-top: .55em; text-align: center; }
+.dokument figcaption .nummer { font-weight: 700; color: var(--dok-fg); }
+.bild-fehlt {
+  display: inline-block; padding: .7em 1em; text-align: left;
+  border: 1px dashed #d98b8b; border-radius: 4px;
+  background: #fdf3f3; color: #a83232; font-size: .85em;
+}
+html[data-thema="beamer"] .bild-fehlt { background: #2a1a1a; border-color: #7a4040; color: #ff9b9b; }
+
+/* -- Mermaid -------------------------------------------------------------- */
+/* Diagramme erscheinen in Mermaid-Eigengröße (mal Zoom und Stil-Maßstab),
+   passen sich schmaleren Blättern an, werden dabei aber höchstens auf
+   --mermaid-mindest verkleinert. Breitere Diagramme scrollen seitlich —
+   wie breite Tabellen —, statt unlesbar klein zu werden.
+   --mm-b (Eigenbreite aus der viewBox) setzt das Skript je Diagramm. */
+.mermaid-huelle {
+  margin: 1.3em 0; text-align: center; break-inside: avoid;
+  overflow-x: auto; overflow-y: hidden;
+}
+.mermaid { display: block; }
+.mermaid > svg {
+  --mm-soll: calc(var(--mm-b, 600px) * var(--zoom, 1) * var(--mermaid-massstab, 1));
+  display: block; margin: 0 auto;
+  width: min(100%, var(--mm-soll));
+  min-width: calc(var(--mm-soll) * var(--mermaid-mindest, .8));
+  max-width: none; height: auto;
+}
+.mermaid-fehler {
+  text-align: left; font-family: var(--dok-code-schrift); font-size: .8em;
+  border: 1px dashed #d98b8b; background: #fdf3f3; color: #a83232;
+  padding: .7em 1em; border-radius: 4px; white-space: pre-wrap;
+}
+
+/* -- Hinweisboxen (Hausstil) ---------------------------------------------- */
+.callout {
+  --box-farbe: var(--dok-akzent);
+  --box-flaeche: #f3f8ff;
+  margin: 1.15em 0; padding: .85em 1.1em .9em;
+  border: 1px solid var(--box-farbe);
+  border-left: 4px solid var(--box-farbe);
+  border-radius: 4px; background: var(--box-flaeche);
+  break-inside: avoid;
+}
+.callout > :last-child { margin-bottom: 0; }
+.callout-titel { font-weight: 700; color: var(--box-farbe); margin: 0 0 .4em; font-size: .95em; }
+.callout-konzept, .callout-hinweis, .callout-note { --box-farbe: #0969DA; --box-flaeche: #f2f8ff; }
+.callout-warnung, .callout-warning, .callout-caution { --box-farbe: #b45309; --box-flaeche: #fffaf0; }
+.callout-tipp, .callout-tip, .callout-faustregel { --box-farbe: #17803d; --box-flaeche: #f2fbf5; }
+.callout-prompt { --box-farbe: #4f46e5; --box-flaeche: #f5f4ff; }
+.callout-tool { --box-farbe: #0f766e; --box-flaeche: #f0fbfa; }
+.callout-merke, .callout-important { --box-farbe: #7e22ce; --box-flaeche: #faf5ff; }
+html[data-thema="handout-gruen"] .callout-konzept,
+html[data-thema="handout-gruen"] .callout-hinweis,
+html[data-thema="handout-gruen"] .callout-note { --box-farbe: #0f7a4f; --box-flaeche: #f1f9f4; }
+html[data-thema="beamer"] .callout { --box-flaeche: rgba(255,255,255,.05); }
+html[data-thema="beamer"] .callout-konzept, html[data-thema="beamer"] .callout-hinweis,
+html[data-thema="beamer"] .callout-note    { --box-farbe: #6cb6ff; }
+html[data-thema="beamer"] .callout-warnung, html[data-thema="beamer"] .callout-warning,
+html[data-thema="beamer"] .callout-caution { --box-farbe: #f5b544; }
+html[data-thema="beamer"] .callout-tipp, html[data-thema="beamer"] .callout-tip,
+html[data-thema="beamer"] .callout-faustregel { --box-farbe: #6ee7a8; }
+html[data-thema="beamer"] .callout-prompt  { --box-farbe: #a5a0ff; }
+html[data-thema="beamer"] .callout-tool    { --box-farbe: #5eead4; }
+html[data-thema="beamer"] .callout-merke, html[data-thema="beamer"] .callout-important { --box-farbe: #d8a5ff; }
+
+/* -- Kopfzeile aus dem Frontmatter ---------------------------------------- */
+.dok-kopf {
+  margin: 0 0 1.8em; padding-bottom: .9em;
+  border-bottom: 1px solid var(--dok-linie);
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 1em; font-size: .82em; color: var(--dok-leise);
+}
+.dok-kopf .titel { font-weight: 700; color: var(--dok-fg); font-size: 1.06em; }
+
+/* -- Frontmatter-Felder (z. B. name/description von Skills) --------------- */
+.dok-frontmatter {
+  margin: 0 0 1.5em; color: var(--dok-violett); font-style: italic;
+  font-size: .92em; line-height: 1.5;
+}
+.dok-frontmatter .fm-feld { margin: .2em 0; white-space: pre-line; }
+.dok-frontmatter .fm-schluessel { font-weight: 700; }
+
+/* -- Seitenumbruch-Marken aus digitalisierten Büchern: <!-- Seitenumbruch --> -- */
+.seitenumbruch {
+  display: flex; align-items: center; gap: .8em; margin: 1.4em 0;
+  color: var(--dok-violett); font-style: italic; font-size: .85em;
+  break-inside: avoid;
+}
+.seitenumbruch::before, .seitenumbruch::after {
+  content: ""; flex: 1; border-top: 1px dashed currentColor; opacity: .55;
+}
+.seitenumbruch-inline { color: var(--dok-violett); font-style: italic; font-size: .85em; }
+
+/* -- Fußnoten ------------------------------------------------------------- */
+.dokument .footnotes {
+  margin-top: 2.4em; padding-top: .9em;
+  border-top: 1px solid var(--dok-linie);
+  font-size: .86em; color: var(--dok-leise);
+}
+.dokument .footnotes ol { padding-left: 1.3em; }
+.dokument .footnote-backref { border-bottom: none; }
+
+/* ==========================================================================
+   Druck (A4, unabhängig vom gewählten Bildschirmstil)
+   ========================================================================== */
+@page { size: A4; margin: 20mm 18mm 22mm; }
+@media print {
+  .blatt {
+    max-width: none; padding: 0; box-shadow: none;
+    border: none; border-radius: 0; background: #fff;
+  }
+  .dokument { color: #000; font-size: 11pt; }
+  .dokument a { color: #000; border-bottom: none; }
+  .tabelle-huelle { overflow: visible; box-shadow: none; }
+  .mermaid-huelle { overflow: visible; }
+  .mermaid > svg { min-width: 0; }
+  .dok-frontmatter, .seitenumbruch, .seitenumbruch-inline { color: #6b21a8; }
+  .dokument pre, .dokument table, .dokument figure,
+  .callout, .mermaid-huelle { break-inside: avoid; }
+  .dokument h1, .dokument h2, .dokument h3 { break-after: avoid; }
+}
+
+</style>
+</head>
+<body>
+<article class="blatt">
+<div class="dokument" id="dokument"><h1 data-zeile-von="0" id="harness-karte">Harness-Karte</h1>
+<p data-zeile-von="2"><strong>ÜBERBLICK · KI-AGENTEN</strong><br>
+<strong>Begleitdokument zum Skript „Vom Chat zum Agenten“ · Stand: 4. Dezember 2026</strong></p>
+<p data-zeile-von="5">Die Karte ordnet die Begriffe des Skripts nach einer Formel:</p>
+<blockquote data-zeile-von="7">
+<p data-zeile-von="7"><strong>Agent = Modell + Harness.</strong><br>
+<strong>Harness = Schleife + Tools + Kontext + Grenzen.</strong><br>
+Skills liefern Kontext. MCP liefert Tools. Grenzen sind Rechte, Freigaben, Isolation.</p>
+</blockquote>
+<p data-zeile-von="11"><em>Harness</em> ist alles, was nicht das Modell ist: Code, Konfiguration und Ausführungslogik, die aus dem Modell einen Agenten machen. [25]</p>
+<h2 data-zeile-von="13" id="lesart">Lesart</h2>
+<p data-zeile-von="15">Agentisch ist nicht ein Begriff, sondern eine Position: Was in der <strong>Schleife</strong> steht, macht das System agentisch. Was von links hineinfließt (<strong>Kontext</strong>) oder nach rechts hinauswirkt (<strong>Tools</strong>), ist Zufuhr – für sich genommen kein Agent. Was außen steht (<strong>Grenzen</strong>), begrenzt und prüft.</p>
+<div class="tabelle-huelle"><table data-zeile-von="17">
+<thead>
+<tr>
+<th>Tag</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SCHLEIFE</strong></td>
+<td>Bestandteil der Entscheidungsschleife; macht das System agentisch</td>
+</tr>
+<tr>
+<td><strong>ZUFUHR</strong></td>
+<td>liefert Kontext oder Tools in die Schleife; selbst nicht agentisch</td>
+</tr>
+<tr>
+<td><strong>RAHMEN</strong></td>
+<td>begrenzt, prüft oder misst die Schleife; selbst nicht agentisch</td>
+</tr>
+</tbody>
+</table></div>
+<h2 data-zeile-von="23" id="die-karte">Die Karte</h2>
+<div class="mermaid-huelle"><div class="mermaid" data-zeile-von="25" data-processed="true"><svg id="mermaid-1796369026581" width="100%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="flowchart" style="--mm-b: 2604.1px; aspect-ratio: 2604.14 / 548;" viewBox="0 0 2604.140625 548" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#mermaid-1796369026581{font-family:Arial,"Helvetica Neue",sans-serif;font-size:16px;fill:#333;}#mermaid-1796369026581 .error-icon{fill:#552222;}#mermaid-1796369026581 .error-text{fill:#552222;stroke:#552222;}#mermaid-1796369026581 .edge-thickness-normal{stroke-width:1px;}#mermaid-1796369026581 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-1796369026581 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-1796369026581 .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-1796369026581 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-1796369026581 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-1796369026581 .marker{fill:#333333;stroke:#333333;}#mermaid-1796369026581 .marker.cross{stroke:#333333;}#mermaid-1796369026581 svg{font-family:Arial,"Helvetica Neue",sans-serif;font-size:16px;}#mermaid-1796369026581 p{margin:0;}#mermaid-1796369026581 .label{font-family:Arial,"Helvetica Neue",sans-serif;color:#333;}#mermaid-1796369026581 .cluster-label text{fill:#333;}#mermaid-1796369026581 .cluster-label span{color:#333;}#mermaid-1796369026581 .cluster-label span p{background-color:transparent;}#mermaid-1796369026581 .label text,#mermaid-1796369026581 span{fill:#333;color:#333;}#mermaid-1796369026581 .node rect,#mermaid-1796369026581 .node circle,#mermaid-1796369026581 .node ellipse,#mermaid-1796369026581 .node polygon,#mermaid-1796369026581 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#mermaid-1796369026581 .rough-node .label text,#mermaid-1796369026581 .node .label text,#mermaid-1796369026581 .image-shape .label,#mermaid-1796369026581 .icon-shape .label{text-anchor:middle;}#mermaid-1796369026581 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-1796369026581 .rough-node .label,#mermaid-1796369026581 .node .label,#mermaid-1796369026581 .image-shape .label,#mermaid-1796369026581 .icon-shape .label{text-align:center;}#mermaid-1796369026581 .node.clickable{cursor:pointer;}#mermaid-1796369026581 .root .anchor path{fill:#333333!important;stroke-width:0;stroke:#333333;}#mermaid-1796369026581 .arrowheadPath{fill:#333333;}#mermaid-1796369026581 .edgePath .path{stroke:#333333;stroke-width:2.0px;}#mermaid-1796369026581 .flowchart-link{stroke:#333333;fill:none;}#mermaid-1796369026581 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#mermaid-1796369026581 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#mermaid-1796369026581 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#mermaid-1796369026581 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#mermaid-1796369026581 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#mermaid-1796369026581 .cluster text{fill:#333;}#mermaid-1796369026581 .cluster span{color:#333;}#mermaid-1796369026581 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:Arial,"Helvetica Neue",sans-serif;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#mermaid-1796369026581 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#mermaid-1796369026581 rect.text{fill:none;stroke-width:0;}#mermaid-1796369026581 .icon-shape,#mermaid-1796369026581 .image-shape{background-color:rgba(232,232,232, 0.8);text-align:center;}#mermaid-1796369026581 .icon-shape p,#mermaid-1796369026581 .image-shape p{background-color:rgba(232,232,232, 0.8);padding:2px;}#mermaid-1796369026581 .icon-shape rect,#mermaid-1796369026581 .image-shape rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#mermaid-1796369026581 :root{--mermaid-font-family:Arial,"Helvetica Neue",sans-serif;}</style><g><marker id="mermaid-1796369026581_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1796369026581_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1796369026581_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-1796369026581_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-1796369026581_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1796369026581_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path d="M268,274L272.167,274C276.333,274,284.667,274,292.333,274C300,274,307,274,310.5,274L314,274" id="L_G_H_5" class=" edge-thickness-normal edge-pattern-dotted edge-thickness-normal edge-pattern-solid flowchart-link" style="" marker-end="url(#mermaid-1796369026581_flowchart-v2-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "></span></div></foreignObject></g></g></g><g class="nodes"><g class="root" transform="translate(310, 0)"><g class="clusters"><g class="cluster " id="H" data-look="classic"><rect style="" x="8" y="8" width="2278.140625" height="532"></rect><g class="cluster-label " transform="translate(1108.390625, 8)"><foreignObject width="77.359375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel "><p>HARNESS</p></span></div></foreignObject></g></g></g><g class="edgePaths"><path d="M665.859,274L679.671,274C693.482,274,721.104,274,748.06,274C775.016,274,801.305,274,814.449,274L827.594,274" id="L_K_S_3" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="" marker-end="url(#mermaid-1796369026581_flowchart-v2-pointEnd)"></path><path d="M1145.281,274L1156.052,274C1166.823,274,1188.365,274,1209.906,274C1231.448,274,1252.99,274,1263.76,274L1274.531,274" id="L_S_T_4" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="" marker-start="url(#mermaid-1796369026581_flowchart-v2-pointStart)" marker-end="url(#mermaid-1796369026581_flowchart-v2-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(748.7265625, 274)"><g class="label" transform="translate(-45.3671875, -12)"><foreignObject width="90.734375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>wird geladen</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(1209.90625, 274)"><g class="label" transform="translate(-31.125, -12)"><foreignObject width="62.25" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>tools/call</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="root" transform="translate(1270.53125, 177)"><g class="clusters"><g class="cluster " id="T" data-look="classic"><rect style="" x="8" y="8" width="970.109375" height="178"></rect><g class="cluster-label " transform="translate(466.078125, 8)"><foreignObject width="53.953125" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel "><p>TOOLS</p></span></div></foreignObject></g></g></g><g class="edgePaths"></g><g class="edgeLabels"></g><g class="nodes"><g class="node default  " id="flowchart-T1-10" transform="translate(139.265625, 97)"><rect class="basic label-container" style="" x="-96.265625" y="-27" width="192.53125" height="54"></rect><g class="label" style="" transform="translate(-66.265625, -12)"><rect></rect><foreignObject width="132.53125" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel "><p>Tool-Beschreibung</p></span></div></foreignObject></g></g><g class="node default  " id="flowchart-T2-11" transform="translate(360.3125, 97)"><rect class="basic label-container" style="" x="-74.78125" y="-27" width="149.5625" height="54"></rect><g class="label" style="" transform="translate(-44.78125, -12)"><rect></rect><foreignObject width="89.5625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel "><p>eigene Tools</p></span></div></foreignObject></g></g><g class="node default  " id="flowchart-T3-12" transform="translate(559.1015625, 97)"><rect class="basic label-container" style="" x="-74.0078125" y="-27" width="148.015625" height="54"></rect><g class="label" style="" transform="translate(-44.0078125, -12)"><rect></rect><foreignObject width="88.015625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel "><p>MCP-Server</p></span></div></foreignObject></g></g><g class="node default  " id="flowchart-T4-13" transform="translate(813.109375, 97)"><rect class="basic label-container" style="" x="-130" y="-39" width="260" height="78"></rect><g class="label" style="" transform="translate(-100, -24)"><rect></rect><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel "><p>Tool Search · Code Execution</p></span></div></foreignObject></g></g></g></g><g class="root" transform="translate(37.5, 189)"><g class="clusters"><g class="cluster " id="K" data-look="classic"><rect style="" x="8" y="8" width="620.359375" height="154"></rect><g class="cluster-label " transform="translate(280.3984375, 8)"><foreignObject width="75.5625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel "><p>KONTEXT</p></span></div></foreignObject></g></g></g><g class="edgePaths"></g><g class="edgeLabels"></g><g class="nodes"><g class="node default" id="flowchart-K1-0" transform="translate(137.921875, 85)"><rect class="basic label-container" style="" x="-94.921875" y="-27" width="189.84375" height="54"></rect><g class="label" style="" transform="translate(-64.921875, -12)"><rect></rect><foreignObject width="129.84375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel "><p>Systemanweisung</p></span></div></foreignObject></g></g><g class="node default  " id="flowchart-K2-1" transform="translate(331.515625, 85)"><rect class="basic label-container" style="" x="-48.671875" y="-27" width="97.34375" height="54"></rect><g class="label" style="" transform="translate(-18.671875, -12)"><rect></rect><foreignObject width="37.34375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel "><p>Skills</p></span></div></foreignObject></g></g><g class="node default  " id="flowchart-K3-2" transform="translate(511.7734375, 85)"><rect class="basic label-container" style="" x="-81.5859375" y="-27" width="163.171875" height="54"></rect><g class="label" style="" transform="translate(-51.5859375, -12)"><rect></rect><foreignObject width="103.171875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel "><p>Kontextfenster</p></span></div></foreignObject></g></g></g></g><g class="root" transform="translate(823.59375, 35)"><g class="clusters"><g class="cluster " id="S" data-look="classic"><rect style="" x="8" y="8" width="309.6875" height="462"></rect><g class="cluster-label " transform="translate(123.71875, 8)"><foreignObject width="78.25" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel "><p>SCHLEIFE</p></span></div></foreignObject></g></g></g><g class="edgePaths"><path d="M166.317,112L160.177,120.333C154.037,128.667,141.757,145.333,135.617,161.333C129.477,177.333,129.477,192.667,129.477,200.333L129.477,208" id="L_M_S1_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="" marker-end="url(#mermaid-1796369026581_flowchart-v2-pointEnd)"></path><path d="M129.477,266L129.477,274.333C129.477,282.667,129.477,299.333,135.221,315.463C140.966,331.593,152.455,347.186,158.2,354.983L163.944,362.78" id="L_S1_S2_1" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="" marker-end="url(#mermaid-1796369026581_flowchart-v2-pointEnd)"></path><path d="M206.105,366L212.245,357.667C218.385,349.333,230.665,332.667,236.805,311.5C242.945,290.333,242.945,264.667,242.945,239C242.945,213.333,242.945,187.667,237.201,167.037C231.456,146.407,219.967,130.814,214.222,123.017L208.478,115.22" id="L_S2_M_2" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="" marker-end="url(#mermaid-1796369026581_flowchart-v2-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default  " id="flowchart-M-3" transform="translate(186.2109375, 85)"><rect class="basic label-container" style="" x="-62.8984375" y="-27" width="125.796875" height="54"></rect><g class="label" style="" transform="translate(-32.8984375, -12)"><rect></rect><foreignObject width="65.796875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel "><p>MODELL</p></span></div></foreignObject></g></g><g class="node default  " id="flowchart-S1-4" transform="translate(129.4765625, 239)"><rect class="basic label-container" style="" x="-78.46875" y="-27" width="156.9375" height="54"></rect><g class="label" style="" transform="translate(-48.46875, -12)"><rect></rect><foreignObject width="96.9375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel "><p>Aufrufwunsch</p></span></div></foreignObject></g></g><g class="node default  " id="flowchart-S2-5" transform="translate(186.2109375, 393)"><rect class="basic label-container" style="" x="-94.484375" y="-27" width="188.96875" height="54"></rect><g class="label" style="" transform="translate(-64.484375, -12)"><rect></rect><foreignObject width="128.96875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel "><p>Ergebnisrückgabe</p></span></div></foreignObject></g></g></g></g></g></g><g class="node default  " id="flowchart-G-18" transform="translate(138, 274)"><rect class="basic label-container" style="" x="-130" y="-51" width="260" height="102"></rect><g class="label" style="" transform="translate(-100, -36)"><rect></rect><foreignObject width="200" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel "><p>GRENZEN<br>Rechte · Freigaben · Isolation · Testen</p></span></div></foreignObject></g></g></g></g></g></svg></div></div><hr data-zeile-von="55">
+<h2 data-zeile-von="57" id="mitte-schleife">Mitte · Schleife</h2>
+<p data-zeile-von="59"><em>Was ein System agentisch macht.</em> [Teil 2]</p>
+<div class="tabelle-huelle"><table data-zeile-von="61">
+<thead>
+<tr>
+<th>Begriff</th>
+<th>Definition</th>
+<th>Abgrenzung</th>
+<th>Tag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Modell</strong></td>
+<td>Nimmt Kontext entgegen, erzeugt Text. Prüft nichts, tut nichts, hat keinen Zustand zwischen Aufrufen.</td>
+<td>Das Modell allein ist kein Agent.</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>Agentenschleife</strong></td>
+<td>anfragen → Aufrufwünsche ausführen → Ergebnisse anhängen → anfragen, bis das Modell mit Text antwortet.</td>
+<td>Die Schleife ist der Agent. Sie läuft im Harness, nicht im Modell.</td>
+<td>SCHLEIFE</td>
+</tr>
+<tr>
+<td><strong>Aufrufwunsch</strong> (tool call)</td>
+<td>Strukturierte Antwort des Modells: Tool-Name + Parameter.</td>
+<td>Das Modell ruft nichts auf. Es schreibt den Wunsch; der Harness führt aus.</td>
+<td>SCHLEIFE</td>
+</tr>
+<tr>
+<td><strong>Ergebnisrückgabe</strong></td>
+<td>Der Harness hängt das Tool-Ergebnis als Nachricht an und fragt erneut an.</td>
+<td>Jedes Ergebnis belegt Kontext.</td>
+<td>SCHLEIFE</td>
+</tr>
+<tr>
+<td><strong>Workflow</strong></td>
+<td>Ablauf, dessen Schritte der Programmierer vorab festlegt.</td>
+<td>Kein Agent: Das Modell bestimmt den Ablauf nicht. Vorhersagbar, günstiger, leichter zu testen.</td>
+<td>–</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote data-zeile-von="69">
+<p data-zeile-von="69"><strong>Leitfrage:</strong> Wer bestimmt den nächsten Schritt – der Programmierer vorab (Workflow) oder das Modell zur Laufzeit (Agent)?</p>
+</blockquote>
+<hr data-zeile-von="71">
+<h2 data-zeile-von="73" id="links-kontext">Links · Kontext</h2>
+<p data-zeile-von="75"><em>Was in die Schleife hineinfließt.</em> [Teile 0, 1]</p>
+<div class="tabelle-huelle"><table data-zeile-von="77">
+<thead>
+<tr>
+<th>Begriff</th>
+<th>Definition</th>
+<th>Abgrenzung</th>
+<th>Tag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Kontextfenster</strong></td>
+<td>Alles, was das Modell bei einem Aufruf verarbeitet: Systemanweisung, Nachrichten, Tool-Beschreibungen, Tool-Ergebnisse.</td>
+<td>Begrenzt. Jedes Token kostet Zeit und Geld. Jeder weitere Baustein der Karte belegt Kontext.</td>
+<td>ZUFUHR</td>
+</tr>
+<tr>
+<td><strong>Systemanweisung</strong></td>
+<td>Regeln, die bei jedem Aufruf gelten.</td>
+<td>Leitfrage: Was soll immer gelten? Für aufgabenspezifische Regeln zu teuer.</td>
+<td>ZUFUHR</td>
+</tr>
+<tr>
+<td><strong>Skill</strong></td>
+<td>Verzeichnis mit <code>SKILL.md</code>: Arbeitsanleitung für eine bestimmte Aufgabe, bei Bedarf geladen.</td>
+<td>Leitfrage: Wie wird diese Art von Aufgabe bearbeitet? Ein Skill ist Text, kein Tool.</td>
+<td>ZUFUHR</td>
+</tr>
+<tr>
+<td><strong>Progressive Disclosure</strong></td>
+<td>Metadaten (Name, Beschreibung) immer → Anweisungen bei Aktivierung → Ressourcen bei Bedarf.</td>
+<td>Hält den Kontext klein. Das Laden selbst sind Tool-Aufrufe (Datei lesen, Skript ausführen).</td>
+<td>ZUFUHR</td>
+</tr>
+<tr>
+<td><strong>Aktivierung</strong></td>
+<td>Die Laufzeitumgebung lädt einen Skill, wenn die Aufgabe zu seiner Beschreibung passt.</td>
+<td>Wie sie entscheidet, legt der Standard nicht fest. Muss getestet werden (Near-Misses).</td>
+<td>ZUFUHR</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote data-zeile-von="85">
+<p data-zeile-von="85"><strong>Leitfrage:</strong> Was muss das Modell wissen – immer (Systemanweisung) oder nur bei dieser Aufgabe (Skill)?</p>
+</blockquote>
+<hr data-zeile-von="87">
+<h2 data-zeile-von="89" id="rechts-tools">Rechts · Tools</h2>
+<p data-zeile-von="91"><em>Was aus der Schleife heraus handelt.</em> [Teile 2, 3]</p>
+<div class="tabelle-huelle"><table data-zeile-von="93">
+<thead>
+<tr>
+<th>Begriff</th>
+<th>Definition</th>
+<th>Abgrenzung</th>
+<th>Tag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tool</strong></td>
+<td>Funktion, die der Harness auf Aufrufwunsch ausführt.</td>
+<td>Das Modell sieht nur Beschreibung und Ergebnis, nie den Funktionskörper.</td>
+<td>ZUFUHR</td>
+</tr>
+<tr>
+<td><strong>Tool-Beschreibung</strong></td>
+<td>Name, Beschreibung, Parameter als JSON Schema.</td>
+<td>Der einzige Teil des Tools, den das Modell liest. Entscheidet über die Wahl des Tools – wie die <code>description</code> eines Skills.</td>
+<td>ZUFUHR</td>
+</tr>
+<tr>
+<td><strong>Eigenes Tool</strong></td>
+<td>Beschreibung und Anbindung im eigenen Programm geschrieben.</td>
+<td>Ein Programm, ein System. Bei <em>M</em> Programmen und <em>N</em> Systemen: <em>M × N</em> Anbindungen.</td>
+<td>ZUFUHR</td>
+</tr>
+<tr>
+<td><strong>MCP</strong></td>
+<td>Offenes Protokoll (AAIF / Linux Foundation): Ein Server beschreibt Tools, Resources und Prompts; jeder Client kann sie nutzen.</td>
+<td>Standardisiert den Anschluss, nicht die Schleife. <em>M + N</em> statt <em>M × N</em>. Kein Anbieter-Produkt.</td>
+<td>ZUFUHR</td>
+</tr>
+<tr>
+<td><strong>Host / Client / Server</strong></td>
+<td>Anwendung mit dem Agenten / Verbindung zu einem Server / Anbieter der Fähigkeiten.</td>
+<td>Der Host ist der Harness.</td>
+<td>ZUFUHR</td>
+</tr>
+<tr>
+<td><strong>Tools / Resources / Prompts</strong></td>
+<td>Die drei MCP-Primitive: tun / lesen / Vorlagen.</td>
+<td>Resources liefern auch Skills aus (SEP-2640).</td>
+<td>ZUFUHR</td>
+</tr>
+<tr>
+<td><strong>Tool Search</strong></td>
+<td>Nur ein Such-Tool im Kontext; Beschreibungen werden bei Bedarf geladen.</td>
+<td>Antwort auf die Kontextkosten. Ändert den Host, nicht das Protokoll.</td>
+<td>ZUFUHR</td>
+</tr>
+<tr>
+<td><strong>Code Execution</strong></td>
+<td>Das Modell schreibt Code, der mehrere Tools aufruft; nur das Endergebnis gelangt in den Kontext.</td>
+<td>Antwort auf die Kontextkosten. Verlangt eine isolierte Ausführungsumgebung.</td>
+<td>ZUFUHR</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote data-zeile-von="104">
+<p data-zeile-von="104"><strong>Leitfrage:</strong> Wer stellt die Fähigkeit bereit – mein Programm (eigenes Tool) oder ein System für viele Programme (MCP-Server)?</p>
+</blockquote>
+<hr data-zeile-von="106">
+<h2 data-zeile-von="108" id="aussen-grenzen">Außen · Grenzen</h2>
+<p data-zeile-von="110"><em>Was die Schleife begrenzt und prüft.</em> [Teile 4, 6]</p>
+<div class="tabelle-huelle"><table data-zeile-von="112">
+<thead>
+<tr>
+<th>Begriff</th>
+<th>Definition</th>
+<th>Abgrenzung</th>
+<th>Tag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rechte (Least Privilege)</strong></td>
+<td>Agent, Tools und Skripte erhalten nur die Rechte, die ihre Aufgabe braucht.</td>
+<td>Das Skill-Format definiert keine Rechte; die Runtime tut es.</td>
+<td>RAHMEN</td>
+</tr>
+<tr>
+<td><strong>Freigabe</strong></td>
+<td>Aufrufe, die eine Bestätigung durch den Nutzer brauchen, bevor der Harness sie ausführt.</td>
+<td>Der Harness entscheidet, nicht das Modell. Für Codeausführung aus fremden Skills Pflicht.</td>
+<td>RAHMEN</td>
+</tr>
+<tr>
+<td><strong>Isolation</strong></td>
+<td>Unbekannte Skills und Server getrennt von produktiven Daten testen.</td>
+<td>Isolation ersetzt keine Herkunftsprüfung.</td>
+<td>RAHMEN</td>
+</tr>
+<tr>
+<td><strong>Prompt Injection</strong></td>
+<td>Anweisungen in Tool-Ergebnissen, die das Modell als Auftrag liest.</td>
+<td>Angriffsfläche, kein Baustein. Alles im Kontext ist Eingabe. Verteidigung: Rechte und Freigaben.</td>
+<td>RAHMEN</td>
+</tr>
+<tr>
+<td><strong>Skill als Abhängigkeit</strong></td>
+<td>Ein fremder Skill wird geprüft wie eine fremde Software-Abhängigkeit: Herkunft, Version, Inhalt, Zugriffe.</td>
+<td>Scanner helfen, ersetzen keine Vertrauensentscheidung.</td>
+<td>RAHMEN</td>
+</tr>
+<tr>
+<td><strong>Testen</strong></td>
+<td>Aktivierungstest (greift der Skill?) und Ergebnistest (stimmt das Resultat?) getrennt.</td>
+<td>Ohne Test bleibt die Aktivierung Vermutung.</td>
+<td>RAHMEN</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote data-zeile-von="121">
+<p data-zeile-von="121"><strong>Leitfrage:</strong> Was darf der Agent tun, ohne dass jemand zuschaut – und woran merke ich, dass er es richtig tut?</p>
+</blockquote>
+<hr data-zeile-von="123">
+<h2 data-zeile-von="125" id="kernabgrenzung">Kernabgrenzung</h2>
+<div class="tabelle-huelle"><table data-zeile-von="127">
+<thead>
+<tr>
+<th>Konzept</th>
+<th>Leitfrage</th>
+<th>Position</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Systemanweisung</strong></td>
+<td>Was soll immer gelten?</td>
+<td>Kontext</td>
+</tr>
+<tr>
+<td><strong>Skill</strong></td>
+<td>Wie wird diese wiederkehrende Aufgabe bearbeitet?</td>
+<td>Kontext</td>
+</tr>
+<tr>
+<td><strong>Tool</strong></td>
+<td>Welche Aktion oder Berechnung soll ausgeführt werden?</td>
+<td>Tools</td>
+</tr>
+<tr>
+<td><strong>MCP</strong></td>
+<td>Wie stellt ein System Tools, Resources, Prompts standardisiert bereit?</td>
+<td>Tools</td>
+</tr>
+<tr>
+<td><strong>Agentenschleife</strong></td>
+<td>Wer bestimmt den nächsten Schritt?</td>
+<td>Schleife</td>
+</tr>
+<tr>
+<td><strong>Workflow</strong></td>
+<td>– (Schritte stehen fest)</td>
+<td>außerhalb der Schleife</td>
+</tr>
+<tr>
+<td><strong>Rechte, Freigaben, Isolation</strong></td>
+<td>Was darf der Agent ohne Aufsicht?</td>
+<td>Grenzen</td>
+</tr>
+</tbody>
+</table></div>
+<h2 data-zeile-von="137" id="ausserhalb-dieser-karte">Außerhalb dieser Karte</h2>
+<p data-zeile-von="139">Nicht behandelt, weil nicht Gegenstand des Skripts: mehrere Agenten und ihre Kommunikation (A2A), Orchestrierungs-Frameworks, Gedächtnis über Dateien hinaus, Abbruchbedingungen und Budgets, Evaluation im Produktivbetrieb.</p>
+<h2 data-zeile-von="141" id="quellen">Quellen</h2>
+<p data-zeile-von="143">Die Nummern verweisen auf das Quellenverzeichnis des Skripts „Vom Chat zum Agenten“.<br>
+[25] Trivedy (2026), zitiert nach: The Last Harness You'll Ever Build, arXiv 2604.21003.</p>
+</div>
+</article>
+</body>
+</html>
